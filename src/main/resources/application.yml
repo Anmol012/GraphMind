@@ -1,0 +1,93 @@
+spring:
+  application:
+    name: graphmind
+  datasource:
+    url: jdbc:postgresql://localhost:5432/graphmind
+    username: graphmind
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password: ${REDIS_PASSWORD}
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 50MB
+
+server:
+  port: 8080
+  compression:
+    enabled: true
+
+graphmind:
+  agent:
+    max-retries: 3
+    timeout-seconds: 300
+    planner:
+      model: gpt-4
+      temperature: 0.7
+    retriever:
+      top-k: 10
+      min-similarity: 0.7
+    validator:
+      confidence-threshold: 80
+  
+  rag:
+    chunking:
+      strategy: recursive
+      chunk-size: 512
+      overlap: 50
+    embedding:
+      provider: openai
+      model: text-embedding-3-small
+      batch-size: 100
+    vector-store:
+      type: in-memory
+      persistence-enabled: true
+  
+  tools:
+    rest:
+      timeout-seconds: 30
+      max-retries: 2
+    database:
+      query-timeout-seconds: 10
+  
+  observability:
+    tracing:
+      enabled: true
+      retention-days: 30
+    metrics:
+      enabled: true
+      export-interval-seconds: 60
+
+langchain4j:
+  openai:
+    api-key: ${OPENAI_API_KEY}
+    chat-model:
+      model-name: gpt-4
+      temperature: 0.7
+      max-tokens: 2000
+    embedding-model:
+      model-name: text-embedding-3-small
+
+logging:
+  level:
+    graphmind: INFO
+    dev.langchain4j: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/graphmind.log
+    max-size: 10MB
+    max-history: 30
